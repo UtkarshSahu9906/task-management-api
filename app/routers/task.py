@@ -24,3 +24,10 @@ def create_task(task: TaskCreate, db: Session = Depends(get_db)):
     db.refresh(new_task)
 
     return new_task
+
+@router.get("/", response_model=list[TaskResponse])
+def get_all_tasks(db: Session = Depends(get_db)):
+
+    tasks = db.query(Task).all()
+
+    return tasks
