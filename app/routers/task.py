@@ -69,3 +69,15 @@ def update_task(
     db.refresh(existing_task)
 
     return existing_task
+
+@router.delete("/{task_id}")
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+    existing_task = db.query(Task).filter(Task.id == task_id).first()
+
+    if existing_task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    db.delete(existing_task)
+    db.commit()
+
+    return {"message": "Task deleted successfully"}
