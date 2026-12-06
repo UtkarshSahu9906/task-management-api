@@ -31,3 +31,16 @@ def get_all_tasks(db: Session = Depends(get_db)):
     tasks = db.query(Task).all()
 
     return tasks
+
+@router.get("/{task_id}", response_model=TaskResponse)
+def get_task_by_id(task_id: int, db: Session = Depends(get_db)):
+
+    task = db.query(Task).filter(Task.id == task_id).first()
+
+    if task is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+
+    return task
