@@ -26,12 +26,20 @@ def create_task(task: TaskCreate, db: Session = Depends(get_db)):
 
     return new_task
 
+
 @router.get("/", response_model=list[TaskResponse])
-def get_all_tasks(db: Session = Depends(get_db)):
+def get_all_tasks(
+    is_completed: bool | None = None,
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db),
+):
+    query = db.query(Task)
 
-    tasks = db.query(Task).all()
+    if is_completed is not None:
+        query = query.filter(Task.is_completed == is_completed)
 
-    return tasks
+    return query.offset(skip).limit(limit).all()
 
 @router.get("/{task_id}", response_model=TaskResponse)
 def get_task_by_id(task_id: int, db: Session = Depends(get_db)):
