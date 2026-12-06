@@ -1,3 +1,4 @@
+from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -44,3 +45,27 @@ def get_task_by_id(task_id: int, db: Session = Depends(get_db)):
         )
 
     return task
+
+@router.put("/{task_id}", response_model=TaskResponse)
+def update_task(
+    task_id: int,
+    task_data: TaskUpdate,
+    db: Session = Depends(get_db)
+):
+    existing_task = db.query(Task).filter(Task.id == task_id).first()
+
+    if existing_task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    update_data = task_data.model_dump(exclude_unset=True)
+
+    if "title" in update_data and update_data["title"] is None:
+        raise HTTPException(status_code=422, detail="Title cannot be null")
+
+    for key, value in update_data.items():
+        setattr(existing_task, key, value)
+
+    db.commit()
+    db.refresh(existing_task)
+
+    return existing_task
