@@ -81,3 +81,17 @@ def delete_task(task_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return {"message": "Task deleted successfully"}
+
+@router.patch("/{task_id}/complete", response_model=TaskResponse)
+def complete_task(task_id: int, db: Session = Depends(get_db)):
+    existing_task = db.query(Task).filter(Task.id == task_id).first()
+
+    if existing_task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    existing_task.is_completed = True
+
+    db.commit()
+    db.refresh(existing_task)
+
+    return existing_task
