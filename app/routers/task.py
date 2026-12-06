@@ -95,3 +95,15 @@ def complete_task(task_id: int, db: Session = Depends(get_db)):
     db.refresh(existing_task)
 
     return existing_task
+
+@router.get("/", response_model=list[TaskResponse])
+def get_all_tasks(
+    is_completed: bool | None = None,
+    db: Session = Depends(get_db)
+):
+    query = db.query(Task)
+
+    if is_completed is not None:
+        query = query.filter(Task.is_completed == is_completed)
+
+    return query.all()
